@@ -6,8 +6,28 @@
 <title>About — Kiran Kanth Oguri</title>
 <meta name="description" content="Background, experience, skills, and resume for Kiran Kanth Oguri, Generative AI &amp; Agentic Systems Engineer.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12131a" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://kiran-oguri.netlify.app/about">
+<!-- og:/twitter: URLs are absolute on purpose: LinkedIn/Twitter crawlers do not resolve
+     relative paths, so og:image and og:url must be full production URLs to render a card. -->
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="Kiran Kanth Oguri">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://kiran-oguri.netlify.app/about">
 <meta property="og:title" content="About — Kiran Kanth Oguri">
-<meta name="twitter:card" content="summary">
+<meta property="og:description" content="Background, experience, skills, and resume for Kiran Kanth Oguri, Generative AI &amp; Agentic Systems Engineer.">
+<meta property="og:image" content="https://kiran-oguri.netlify.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kiran Kanth Oguri — Generative AI Engineer. RAG retrieval, LLM evaluation, agentic systems.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="About — Kiran Kanth Oguri">
+<meta name="twitter:description" content="Background, experience, skills, and resume for Kiran Kanth Oguri, Generative AI &amp; Agentic Systems Engineer.">
+<meta name="twitter:image" content="https://kiran-oguri.netlify.app/og.png">
 <script>
   document.documentElement.classList.add('js');
   (function(){ try { var t = localStorage.getItem('theme');
@@ -15,9 +35,13 @@
     else if (window.matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.setAttribute('data-theme','dark');
   } catch(e){} })();
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 
 <div class="scroll-progress"></div>
 
@@ -40,13 +64,14 @@
   </div>
 </nav>
 
+<main id="main">
 <header class="hero" style="padding: 76px 0 60px;">
   <div class="wrap hero-content">
     <div class="eyebrow">About</div>
     <h1 class="hero-name" style="font-size: clamp(32px, 4.4vw, 46px);">The short version</h1>
     <p class="hero-desc">I got into generative AI through the unglamorous part — evaluation. Benchmarking GPT-3 against GPT-4 against fine-tuned variants taught me that a demo working once and a system working reliably are very different problems. That's carried through everything since: a RAG pipeline built for research workflows that actually needed sub-second answers, a clinical training simulator where the LLM is deliberately kept away from the score, and hackathon products that had to work live, on someone else's wifi, in front of judges. Currently finishing an MS in Management Information Systems at Oklahoma State, where I get to sit at the intersection of the technical build and the business case for it.</p>
     <div class="hero-cta">
-      <a href="Kiran_Kanth_Oguri_Resume.pdf" class="btn btn-primary" download>Download Resume (PDF) <span class="arrow">↓</span></a>
+      <a href="Kiran_Kanth_Oguri_Resume_1Page.pdf" class="btn btn-primary" download>Download Resume (PDF) <span class="arrow">↓</span></a>
       <a href="projects.html" class="btn btn-outline">See the work <span class="arrow">→</span></a>
     </div>
   </div>
@@ -121,7 +146,7 @@
     <div class="section-head reveal"><h2 class="section-title">Skills</h2></div>
     <div class="two-col" style="row-gap: 32px;">
       <div class="skill-group reveal">
-        <h4>Languages</h4>
+        <h3>Languages</h3>
         <div class="chip-row">
           <span class="chip">Python (PyTorch, scikit-learn, pandas, NumPy)</span>
           <span class="chip">SQL</span>
@@ -130,7 +155,7 @@
         </div>
       </div>
       <div class="skill-group reveal">
-        <h4>LLMs / GenAI</h4>
+        <h3>LLMs / GenAI</h3>
         <div class="chip-row">
           <span class="chip">Anthropic Claude</span>
           <span class="chip">Fine-tuning</span>
@@ -143,7 +168,7 @@
         </div>
       </div>
       <div class="skill-group reveal">
-        <h4>Frameworks</h4>
+        <h3>Frameworks</h3>
         <div class="chip-row">
           <span class="chip">LangChain</span>
           <span class="chip">LlamaIndex</span>
@@ -156,7 +181,7 @@
         </div>
       </div>
       <div class="skill-group reveal">
-        <h4>Vector / DB</h4>
+        <h3>Vector / DB</h3>
         <div class="chip-row">
           <span class="chip">pgvector</span>
           <span class="chip">Milvus</span>
@@ -169,7 +194,7 @@
         </div>
       </div>
       <div class="skill-group reveal">
-        <h4>Cloud / Tools</h4>
+        <h3>Cloud / Tools</h3>
         <div class="chip-row">
           <span class="chip">AWS</span>
           <span class="chip">Git</span>
@@ -180,7 +205,7 @@
         </div>
       </div>
       <div class="skill-group reveal">
-        <h4>Methods</h4>
+        <h3>Methods</h3>
         <div class="chip-row">
           <span class="chip">RAG</span>
           <span class="chip">LLM-as-Judge</span>
@@ -199,7 +224,7 @@
     <div class="section-head reveal"><h2 class="section-title">Certifications &amp; Achievements</h2></div>
     <div class="two-col reveal">
       <div class="skill-group">
-        <h4>Certifications</h4>
+        <h3>Certifications</h3>
         <ul class="list-plain">
           <li>Anthropic Academy — Apr 2026</li>
           <li>Generative AI: Prompt Engineering, Coursera — Jan 2025</li>
@@ -209,7 +234,7 @@
         </ul>
       </div>
       <div class="skill-group">
-        <h4>Achievements &amp; Leadership</h4>
+        <h3>Achievements &amp; Leadership</h3>
         <ul class="list-plain">
           <li>3rd Place, Wizard Hackathon 2026 (MemoryBridge)</li>
           <li>2nd Place, Business Management Case Competition 2026 (OSU)</li>
@@ -221,6 +246,7 @@
     </div>
   </div>
 </section>
+</main>
 
 <footer>
   <div class="wrap footer-row">

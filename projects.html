@@ -6,8 +6,28 @@
 <title>Projects — Kiran Kanth Oguri</title>
 <meta name="description" content="Selected work: MemoryBridge, CodeBlue, Failure Pattern Analysis, eyeSpeak — agentic AI products built end-to-end.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12131a" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://kiran-oguri.netlify.app/projects">
+<!-- og:/twitter: URLs are absolute on purpose: LinkedIn/Twitter crawlers do not resolve
+     relative paths, so og:image and og:url must be full production URLs to render a card. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kiran Kanth Oguri">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://kiran-oguri.netlify.app/projects">
 <meta property="og:title" content="Projects — Kiran Kanth Oguri">
-<meta name="twitter:card" content="summary">
+<meta property="og:description" content="Selected work: MemoryBridge, CodeBlue, Failure Pattern Analysis, eyeSpeak — agentic AI products built end-to-end.">
+<meta property="og:image" content="https://kiran-oguri.netlify.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kiran Kanth Oguri — Generative AI Engineer. RAG retrieval, LLM evaluation, agentic systems.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Projects — Kiran Kanth Oguri">
+<meta name="twitter:description" content="Selected work: MemoryBridge, CodeBlue, Failure Pattern Analysis, eyeSpeak — agentic AI products built end-to-end.">
+<meta name="twitter:image" content="https://kiran-oguri.netlify.app/og.png">
 <script>
   document.documentElement.classList.add('js');
   (function(){ try { var t = localStorage.getItem('theme');
@@ -15,9 +35,13 @@
     else if (window.matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.setAttribute('data-theme','dark');
   } catch(e){} })();
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 
 <div class="scroll-progress"></div>
 
@@ -40,6 +64,7 @@
   </div>
 </nav>
 
+<main id="main">
 <header class="hero" style="padding: 76px 0 46px;">
   <div class="wrap hero-content">
     <div class="eyebrow">Selected Work</div>
@@ -57,14 +82,14 @@
       <p style="color: var(--ink-soft); font-size: 15px; max-width: 620px; margin-bottom: 22px;">Two of the systems below, rebuilt as browser-native walkthroughs so you can watch the retrieval and agent loops actually execute rather than read about them.</p>
 
       <div class="demo-panel">
-        <div class="demo-tabs" role="tablist">
-          <button class="demo-tab active" data-demo="demo-rag" role="tab" aria-selected="true">RAG Retrieval Pipeline</button>
-          <button class="demo-tab" data-demo="demo-agent" role="tab" aria-selected="false">5-Step Agent Loop</button>
+        <div class="demo-tabs" role="tablist" aria-label="Playable pipeline demos">
+          <button class="demo-tab active" id="tab-demo-rag" data-demo="demo-rag" role="tab" aria-selected="true" aria-controls="demo-rag" tabindex="0">RAG Retrieval Pipeline</button>
+          <button class="demo-tab" id="tab-demo-agent" data-demo="demo-agent" role="tab" aria-selected="false" aria-controls="demo-agent" tabindex="-1">5-Step Agent Loop</button>
         </div>
 
         <!-- RAG demo -->
-        <div class="demo-body active" id="demo-rag" role="tabpanel">
-          <div class="demo-note">Runs entirely in your browser on a 6-document demo corpus with a lexical scoring stand-in. No API calls, no real embeddings — the stage sequence and reranking behaviour mirror the production pipeline; the numbers are illustrative.</div>
+        <div class="demo-body active" id="demo-rag" role="tabpanel" aria-labelledby="tab-demo-rag" tabindex="0">
+          <div class="demo-note">Retrieval here is a <strong>deterministic lexical scorer</strong>, and the rerank is a term-coverage / proximity <strong>stand-in for a cross-encoder</strong> — not a real model. There are no API calls and no real embeddings, so the same query always returns the same numbers. An off-corpus query (e.g. "What is the capital of France?") is <em>expected</em> to fall below the relevance floor and be refused rather than answered — abstaining is the correct outcome, not a bug.</div>
 
           <div class="demo-input-row">
             <input class="demo-input" type="text" placeholder="Ask something about dementia care…" value="What medication is used for Alzheimer's?" aria-label="Query">
@@ -85,11 +110,11 @@
             <span class="stage">Synthesize</span>
           </div>
 
-          <div class="demo-out"></div>
+          <div class="demo-out" role="status" aria-live="polite" aria-atomic="false"></div>
         </div>
 
         <!-- Agent demo -->
-        <div class="demo-body" id="demo-agent" role="tabpanel">
+        <div class="demo-body" id="demo-agent" role="tabpanel" aria-labelledby="tab-demo-agent" tabindex="0">
           <div class="demo-note">A scripted replay of the capstone agent loop against three learner profiles. Illustrates the control flow and where deterministic aggregation hands off to LLM synthesis — outputs are pre-computed, not live model calls.</div>
 
           <div class="demo-presets">
@@ -101,7 +126,7 @@
             <button class="demo-run">Run agent loop →</button>
           </div>
 
-          <div class="agent-steps">
+          <div class="agent-steps" role="status" aria-live="polite" aria-atomic="false">
             <div class="agent-step"><div class="agent-step-head"><span>1 · Perceive</span><span>deterministic</span></div><div class="agent-step-body"></div></div>
             <div class="agent-step"><div class="agent-step-head"><span>2 · Learn</span><span>deterministic</span></div><div class="agent-step-body"></div></div>
             <div class="agent-step"><div class="agent-step-head"><span>3 · Plan</span><span>LLM call 1</span></div><div class="agent-step-body"></div></div>
@@ -138,14 +163,14 @@
 
       <div class="case-body">
         <div class="case-col">
-          <h4>The Problem</h4>
+          <h3>The Problem</h3>
           <p>Elderly parents with dementia often live alone while their children work abroad. Reminders get missed, distress goes unnoticed, and safety checks depend on someone remembering to call.</p>
-          <h4>What I Built</h4>
+          <h3>What I Built</h3>
           <p>Designed the agent pipeline end-to-end across 6 sponsor APIs in under 6 hours: You.com grounding every response in clinical dementia research, InsForge as the database/memory/LLM gateway, an LLM-as-judge distress scorer firing Tavily-sourced caretaker alerts, and a Tavus AI video avatar delivering voice-first reminders with zero UI interaction required.</p>
           <div class="callout">Privacy was a first-class constraint, not an afterthought: on-device pixel-diff motion detection flags falls or inactivity — zero video is ever stored or transmitted.</div>
         </div>
         <div class="case-col">
-          <h4>Stack</h4>
+          <h3>Stack</h3>
           <div class="chip-row">
             <span class="chip">React</span>
             <span class="chip">Node.js</span>
@@ -154,7 +179,7 @@
             <span class="chip">Tavus</span>
             <span class="chip">Tavily</span>
           </div>
-          <h4>Outcome</h4>
+          <h3>Outcome</h3>
           <ul>
             <li>3rd place overall out of the full field</li>
             <li>$50.3M investment simulation valuation</li>
@@ -168,7 +193,7 @@
       </button>
       <div class="case-detail" id="mb-detail">
         <div class="case-detail-inner">
-          <h4 style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent); margin-bottom:12px;">Agent Pipeline</h4>
+          <h3 style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent); margin-bottom:12px;">Agent Pipeline</h3>
           <div class="flow">
             <span class="flow-node">Patient voice input</span><span class="flow-arrow">→</span>
             <span class="flow-node">You.com research grounding</span><span class="flow-arrow">→</span>
@@ -178,7 +203,7 @@
           </div>
           <div class="two-col" style="gap: 32px;">
             <div>
-              <h4 style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent); margin-bottom:12px;">Integration Roles</h4>
+              <h3 style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent); margin-bottom:12px;">Integration Roles</h3>
               <ul class="list-plain">
                 <li><strong>InsForge</strong> — DB (families, conversations, alerts, medication, meals) plus model gateway routing to Claude Haiku</li>
                 <li><strong>You.com</strong> — real-time dementia care research on every AI response</li>
@@ -187,7 +212,7 @@
               </ul>
             </div>
             <div>
-              <h4 style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent); margin-bottom:12px;">Device-Level Features</h4>
+              <h3 style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent); margin-bottom:12px;">Device-Level Features</h3>
               <ul class="list-plain">
                 <li><strong>Web Speech API</strong> — voice input and output, no typing required</li>
                 <li><strong>getUserMedia + Canvas</strong> — silent motion detection computed locally, never transmitted</li>
@@ -214,13 +239,13 @@
 
       <div class="case-body">
         <div class="case-col">
-          <h4>The Problem</h4>
+          <h3>The Problem</h3>
           <p>A Hindi–English clinical communication simulation — not a diagnosis tool. New residents meet Meena Sharma, a Hindi-speaking patient in urgent care, and must navigate three communication traps: medication uncertainty, a contradicted allergy claim, and false understanding masked by a polite "Okay, doctor."</p>
-          <h4>Design Principle</h4>
+          <h3>Design Principle</h3>
           <div class="callout">The LLM never owns the score. Deterministic functions grade the encounter on all three traps — Fireworks AI narrates and translates, but scoring, objective coverage, and the clinician handoff are pure, auditable logic.</div>
         </div>
         <div class="case-col">
-          <h4>Stack</h4>
+          <h3>Stack</h3>
           <div class="chip-row">
             <span class="chip">Next.js</span>
             <span class="chip">TypeScript</span>
@@ -228,7 +253,7 @@
             <span class="chip">Fireworks AI</span>
             <span class="chip">ElevenLabs</span>
           </div>
-          <h4>Integrations</h4>
+          <h3>Integrations</h3>
           <ul>
             <li>Fireworks AI — schema-constrained patient simulation</li>
             <li>ElevenLabs — Hindi TTS + push-to-talk STT</li>
@@ -244,7 +269,7 @@
       </button>
       <div class="case-detail" id="cb-detail">
         <div class="case-detail-inner">
-          <h4 style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent); margin-bottom:12px;">Encounter Flow</h4>
+          <h3 style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent); margin-bottom:12px;">Encounter Flow</h3>
           <div class="flow">
             <span class="flow-node">Briefing</span><span class="flow-arrow">→</span>
             <span class="flow-node">Simulation</span><span class="flow-arrow">→</span>
@@ -254,7 +279,7 @@
           </div>
           <div class="two-col" style="gap: 32px;">
             <div>
-              <h4 style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent); margin-bottom:12px;">The Three Traps</h4>
+              <h3 style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent); margin-bottom:12px;">The Three Traps</h3>
               <ul class="list-plain">
                 <li><strong>Medication uncertainty</strong> — guessing a drug name instead of preserving what's unknown counts as a miss</li>
                 <li><strong>Allergy contradiction</strong> — the patient denies allergies, then describes facial swelling from an antibiotic</li>
@@ -262,7 +287,7 @@
               </ul>
             </div>
             <div>
-              <h4 style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent); margin-bottom:12px;">Engineering Decisions</h4>
+              <h3 style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent); margin-bottom:12px;">Engineering Decisions</h3>
               <ul class="list-plain">
                 <li><strong>Patient truth is locked</strong> — a fixed data file defines what the patient knows; the system prompt forbids the model from inventing or contradicting it</li>
                 <li><strong>Graceful degradation everywhere</strong> — every external call falls back to deterministic keyword logic, so the demo survives a missing key or dead wifi</li>
@@ -286,19 +311,19 @@
 
       <div class="case-body">
         <div class="case-col">
-          <h4>What It Does</h4>
+          <h3>What It Does</h3>
           <p>An agentic AI system built on Anthropic Claude Sonnet 4.5 that detects 5 distinct student failure patterns from passive behavioral data across 4 learning platforms — Canvas, Coursera, Udemy, and YouTube.</p>
-          <h4>Architecture</h4>
+          <h3>Architecture</h3>
           <p>A 5-step agent loop built on a two-call LLM pipeline that separates deterministic Python aggregation from LLM synthesis. This minimizes hallucination and cut per-analysis cost to $0.06.</p>
         </div>
         <div class="case-col">
-          <h4>Stack</h4>
+          <h3>Stack</h3>
           <div class="chip-row">
             <span class="chip">Claude Sonnet 4.5</span>
             <span class="chip">Python</span>
             <span class="chip">Streamlit</span>
           </div>
-          <h4>Delivery</h4>
+          <h3>Delivery</h3>
           <ul>
             <li>Interactive Streamlit dashboard</li>
             <li>Live-API with cached-fallback architecture</li>
@@ -312,7 +337,7 @@
       </button>
       <div class="case-detail" id="cap-detail">
         <div class="case-detail-inner">
-          <h4 style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent); margin-bottom:12px;">The Agent Loop</h4>
+          <h3 style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent); margin-bottom:12px;">The Agent Loop</h3>
           <div class="flow">
             <span class="flow-node">Perceive</span><span class="flow-arrow">→</span>
             <span class="flow-node">Learn</span><span class="flow-arrow">→</span>
@@ -340,19 +365,19 @@
 
       <div class="case-body">
         <div class="case-col">
-          <h4>The Build</h4>
+          <h3>The Build</h3>
           <p>A 5-hour hackathon MVP with a 4-person team: a patient communicates using only eye gaze, and the system understands intent, remembers preferences, and speaks it aloud. Real MediaPipe iris tracking with a 5-point calibration flow drives selection.</p>
           <p>My contribution focused on the agent orchestration layer — coordinating the Vision → Memory → Communication pipeline that turns a gaze selection into a spoken sentence, with graceful fallbacks if any sponsor service dropped mid-demo.</p>
         </div>
         <div class="case-col">
-          <h4>Stack</h4>
+          <h3>Stack</h3>
           <div class="chip-row">
             <span class="chip">MediaPipe</span>
             <span class="chip">Next.js</span>
             <span class="chip">Node.js</span>
             <span class="chip">Nebius</span>
           </div>
-          <h4>Pipeline</h4>
+          <h3>Pipeline</h3>
           <ul>
             <li>MediaPipe iris tracking → dwell selection</li>
             <li>Nebius LLM — sentence generation</li>
@@ -367,7 +392,7 @@
       </button>
       <div class="case-detail" id="es-detail">
         <div class="case-detail-inner">
-          <h4 style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent); margin-bottom:12px;">Gaze to Speech</h4>
+          <h3 style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent); margin-bottom:12px;">Gaze to Speech</h3>
           <div class="flow">
             <span class="flow-node">Camera</span><span class="flow-arrow">→</span>
             <span class="flow-node">Iris landmark tracking</span><span class="flow-arrow">→</span>
@@ -397,6 +422,7 @@
 
   </div>
 </section>
+</main>
 
 <footer>
   <div class="wrap footer-row">

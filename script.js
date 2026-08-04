@@ -1,7 +1,14 @@
 (function () {
   'use strict';
 
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* ---------- Live prefers-reduced-motion ----------
+     Keep the MediaQueryList around and subscribe to changes so toggling the OS
+     setting takes effect without a page reload. Older Safari only has addListener. */
+  var motionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reduceMotion = motionMQ.matches;
+  function onMotionChange(e) { reduceMotion = e.matches; }
+  if (motionMQ.addEventListener) motionMQ.addEventListener('change', onMotionChange);
+  else if (motionMQ.addListener) motionMQ.addListener(onMotionChange);
 
   /* ---------- Theme (applied early via inline script in <head>) ---------- */
   function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -23,12 +30,29 @@
     var toggle = document.querySelector('.nav-toggle');
     var links = document.querySelector('.nav-links');
     if (!toggle || !links) return;
-    toggle.addEventListener('click', function () {
-      var open = links.classList.toggle('open');
+
+    function setOpen(open) {
+      links.classList.toggle('open', open);
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    toggle.addEventListener('click', function () {
+      setOpen(!links.classList.contains('open'));
     });
     links.querySelectorAll('a').forEach(function (a) {
-      a.addEventListener('click', function () { links.classList.remove('open'); });
+      a.addEventListener('click', function () { setOpen(false); });
+    });
+    // Escape closes the menu and returns focus to the toggle.
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && links.classList.contains('open')) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    // A click outside the menu closes it.
+    document.addEventListener('click', function (e) {
+      if (!links.classList.contains('open')) return;
+      if (!links.contains(e.target) && !toggle.contains(e.target)) setOpen(false);
     });
   }
 
@@ -36,19 +60,47 @@
   function initScrollUI() {
     var bar = document.querySelector('.scroll-progress');
     var top = document.querySelector('.to-top');
+    var docEl = document.documentElement;
+
     if (top) {
       top.addEventListener('click', function () {
         window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
       });
     }
-    function onScroll() {
-      var h = document.documentElement.scrollHeight - window.innerHeight;
-      var pct = h > 0 ? (window.scrollY / h) * 100 : 0;
-      if (bar) bar.style.width = pct + '%';
+
+    // Cache scrollHeight: reading it on every scroll event forces synchronous layout.
+    var maxScroll = 0;
+    function measure() { maxScroll = docEl.scrollHeight - window.innerHeight; }
+
+    // Throttle scroll work to one paint via a queued rAF flag.
+    var queued = false;
+    function apply() {
+      queued = false;
+      var pct = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+      if (pct > 1) pct = 1;          // clamp
+      if (pct < 0) pct = 0;
+      // scaleX stays on the compositor; animating width would relayout every frame.
+      if (bar) bar.style.transform = 'scaleX(' + pct + ')';
       if (top) top.classList.toggle('show', window.scrollY > 500);
     }
+    function onScroll() {
+      if (!queued) { queued = true; requestAnimationFrame(apply); }
+    }
+
+    measure();
     window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+    window.addEventListener('resize', function () { measure(); apply(); });
+    // Fonts load late and change layout height.
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { measure(); apply(); });
+    }
+    // These controls change page height as their transition runs; remeasure after it settles.
+    document.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('.expand-btn, .filter-btn, .demo-tab')) {
+        setTimeout(function () { measure(); apply(); }, 550);
+      }
+    });
+    apply();
   }
 
   /* ---------- Scroll reveal (staggered) ---------- */
@@ -80,16 +132,27 @@
     try { roles = JSON.parse(el.getAttribute('data-typewriter')); } catch (e) { return; }
     if (!roles || !roles.length) return;
 
-    if (reduceMotion) { el.textContent = roles[0]; return; }
+    // A stable label for assistive tech — screen readers should never be fed the
+    // mutating per-character string, so the animation lives in an aria-hidden sibling.
+    var srLabel = document.createElement('span');
+    srLabel.className = 'sr-only';
+    srLabel.textContent = roles[0];
 
+    var vis = document.createElement('span');
+    vis.setAttribute('aria-hidden', 'true');
     var span = document.createElement('span');
     var caret = document.createElement('span');
     caret.className = 'type-cursor';
-    el.textContent = '';
-    el.appendChild(span);
-    el.appendChild(caret);
+    vis.appendChild(span);
+    vis.appendChild(caret);
 
-    var r = 0, c = 0, deleting = false;
+    el.textContent = '';
+    el.appendChild(srLabel);
+    el.appendChild(vis);
+
+    if (reduceMotion) { span.textContent = roles[0]; return; }
+
+    var r = 0, c = 0, deleting = false, timer = null, running = false;
 
     function tick() {
       var word = roles[r];
@@ -98,50 +161,87 @@
         span.textContent = word.slice(0, c);
         if (c === word.length) {
           deleting = true;
-          return setTimeout(tick, 2000);
+          timer = setTimeout(tick, 2000);
+          return;
         }
-        return setTimeout(tick, 55);
+        timer = setTimeout(tick, 55);
+        return;
       }
       c--;
       span.textContent = word.slice(0, c);
       if (c === 0) {
         deleting = false;
         r = (r + 1) % roles.length;
-        return setTimeout(tick, 350);
+        timer = setTimeout(tick, 350);
+        return;
       }
-      setTimeout(tick, 28);
+      timer = setTimeout(tick, 28);
     }
-    setTimeout(tick, 700);
+
+    function start() {
+      if (running || reduceMotion) return;
+      running = true;
+      timer = setTimeout(tick, 700);
+    }
+    function stop() {
+      running = false;
+      if (timer) { clearTimeout(timer); timer = null; }
+    }
+
+    // Only animate while the element is on-screen, so it doesn't retype into nothing.
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) start(); else stop(); });
+      }, { threshold: 0 }).observe(el);
+    } else {
+      start();
+    }
+    // Pause when the tab is hidden.
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stop(); else start();
+    });
   }
 
   /* ---------- Animated stat counters ---------- */
+  function format(el, value) {
+    var decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
+    var prefix = el.getAttribute('data-prefix') || '';
+    var suffix = el.getAttribute('data-suffix') || '';
+    return prefix + value.toLocaleString(undefined, {
+      minimumFractionDigits: decimals, maximumFractionDigits: decimals
+    }) + suffix;
+  }
+
   function initCounters() {
     var stats = document.querySelectorAll('[data-count]');
     if (!stats.length) return;
 
     function run(el) {
       var target = parseFloat(el.getAttribute('data-count'));
-      var prefix = el.getAttribute('data-prefix') || '';
-      var suffix = el.getAttribute('data-suffix') || '';
-      var decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
-
-      if (reduceMotion) {
-        el.textContent = prefix + target.toFixed(decimals) + suffix;
-        return;
-      }
+      if (isNaN(target)) return;
       var dur = 1400, start = null;
       function frame(ts) {
         if (start === null) start = ts;
         var p = Math.min((ts - start) / dur, 1);
         var eased = 1 - Math.pow(1 - p, 3);
-        var val = target * eased;
-        el.textContent = prefix + val.toLocaleString(undefined, {
-          minimumFractionDigits: decimals, maximumFractionDigits: decimals
-        }) + suffix;
+        el.textContent = format(el, target * eased);
         if (p < 1) requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
     }
+
+    // Reduced motion: leave the real values already present in the HTML untouched.
+    if (reduceMotion) return;
+
+    // The real value ships in the HTML (so crawlers/ATS/no-JS see it). Only when we are
+    // about to animate do we reserve the element's rendered width — so the count-up from
+    // a blanked "0" doesn't reflow its neighbours — and then blank it to a formatted zero.
+    stats.forEach(function (el) {
+      var target = parseFloat(el.getAttribute('data-count'));
+      if (isNaN(target)) return;
+      el.style.minWidth = el.getBoundingClientRect().width + 'px';
+      el.textContent = format(el, 0);
+    });
 
     if (!('IntersectionObserver' in window)) {
       stats.forEach(run);
@@ -159,10 +259,20 @@
   function initCardGlow() {
     if (reduceMotion) return;
     document.querySelectorAll('.project-card').forEach(function (card) {
+      // mousemove fires more often than the screen refreshes; coalesce into one rAF
+      // per frame using a pending flag and the most recent coordinates.
+      var pending = false, lastX = 0, lastY = 0;
       card.addEventListener('mousemove', function (e) {
         var r = card.getBoundingClientRect();
-        card.style.setProperty('--mx', ((e.clientX - r.left) / r.width) * 100 + '%');
-        card.style.setProperty('--my', ((e.clientY - r.top) / r.height) * 100 + '%');
+        lastX = ((e.clientX - r.left) / r.width) * 100;
+        lastY = ((e.clientY - r.top) / r.height) * 100;
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(function () {
+          pending = false;
+          card.style.setProperty('--mx', lastX + '%');
+          card.style.setProperty('--my', lastY + '%');
+        });
       });
     });
   }
@@ -215,21 +325,11 @@
     });
   }
 
-  /* ---------- Active section in nav (home only) ---------- */
-  function initSectionSpy() {
-    var sections = document.querySelectorAll('section[id]');
-    var navAnchors = document.querySelectorAll('.nav-links a[href^="#"]');
-    if (!sections.length || !navAnchors.length || !('IntersectionObserver' in window)) return;
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        navAnchors.forEach(function (a) {
-          a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id);
-        });
-      });
-    }, { threshold: 0.4 });
-    sections.forEach(function (s) { io.observe(s); });
-  }
+  /* ---------- initSectionSpy: removed as dead code ----------
+     It queried `.nav-links a[href^="#"]`, but the nav only holds cross-page links and a
+     mailto:, so the selector matched nothing and the function returned immediately on
+     every page, always. Reinstate an in-page section spy here only if same-page nav
+     anchors (e.g. #experience, #work) are added to .nav-links. */
 
   document.addEventListener('DOMContentLoaded', function () {
     initTheme();
@@ -241,6 +341,5 @@
     initCardGlow();
     initFilters();
     initExpanders();
-    initSectionSpy();
   });
 })();
