@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projects — Kiran Kanth Oguri</title>
+<meta name="description" content="Selected work: MemoryBridge, CodeBlue, Failure Pattern Analysis, eyeSpeak — agentic AI products built end-to-end.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta property="og:title" content="Projects — Kiran Kanth Oguri">
+<meta name="twitter:card" content="summary">
+<script>
+  document.documentElement.classList.add('js');
+  (function(){ try { var t = localStorage.getItem('theme');
+    if (t) document.documentElement.setAttribute('data-theme', t);
+    else if (window.matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.setAttribute('data-theme','dark');
+  } catch(e){} })();
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="scroll-progress"></div>
+
+<nav class="site-nav">
+  <div class="wrap">
+    <a href="index.html" class="brand">Kiran<span class="dot">.</span>Oguri</a>
+    <div class="nav-right">
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="projects.html" class="active">Projects</a>
+        <a href="about.html">About / Resume</a>
+        <a href="mailto:kiran.koguri@gmail.com">Contact</a>
+      </div>
+      <button class="theme-toggle" aria-label="Switch to dark mode">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+      <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">≡</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" style="padding: 76px 0 46px;">
+  <div class="wrap hero-content">
+    <div class="eyebrow">Selected Work</div>
+    <h1 class="hero-name" style="font-size: clamp(32px, 4.4vw, 46px);">Projects</h1>
+    <p class="hero-desc">Agentic products built end-to-end — sponsor API orchestration under hackathon pressure, a research capstone with a five-step agent loop, and assistive tech that had to work live on someone else's wifi.</p>
+  </div>
+</header>
+
+<section style="padding-top: 42px;">
+  <div class="wrap">
+
+    <div class="reveal" style="margin-bottom: 46px;">
+      <div class="eyebrow">Try it yourself</div>
+      <h2 class="section-title" style="font-size: 26px; margin-bottom: 8px;">Playable pipelines</h2>
+      <p style="color: var(--ink-soft); font-size: 15px; max-width: 620px; margin-bottom: 22px;">Two of the systems below, rebuilt as browser-native walkthroughs so you can watch the retrieval and agent loops actually execute rather than read about them.</p>
+
+      <div class="demo-panel">
+        <div class="demo-tabs" role="tablist">
+          <button class="demo-tab active" data-demo="demo-rag" role="tab" aria-selected="true">RAG Retrieval Pipeline</button>
+          <button class="demo-tab" data-demo="demo-agent" role="tab" aria-selected="false">5-Step Agent Loop</button>
+        </div>
+
+        <!-- RAG demo -->
+        <div class="demo-body active" id="demo-rag" role="tabpanel">
+          <div class="demo-note">Runs entirely in your browser on a 6-document demo corpus with a lexical scoring stand-in. No API calls, no real embeddings — the stage sequence and reranking behaviour mirror the production pipeline; the numbers are illustrative.</div>
+
+          <div class="demo-input-row">
+            <input class="demo-input" type="text" placeholder="Ask something about dementia care…" value="What medication is used for Alzheimer's?" aria-label="Query">
+            <button class="demo-run">Run pipeline →</button>
+          </div>
+          <div class="demo-presets">
+            <button class="preset-btn">Why does confusion get worse in the evening?</button>
+            <button class="preset-btn">How do I reduce fall risk at home?</button>
+            <button class="preset-btn">Patient is not eating enough</button>
+            <button class="preset-btn">What is the capital of France?</button>
+          </div>
+
+          <div class="stages">
+            <span class="stage">Tokenize</span><span class="stage-sep">→</span>
+            <span class="stage">Embed</span><span class="stage-sep">→</span>
+            <span class="stage">Vector search</span><span class="stage-sep">→</span>
+            <span class="stage">Rerank</span><span class="stage-sep">→</span>
+            <span class="stage">Synthesize</span>
+          </div>
+
+          <div class="demo-out"></div>
+        </div>
+
+        <!-- Agent demo -->
+        <div class="demo-body" id="demo-agent" role="tabpanel">
+          <div class="demo-note">A scripted replay of the capstone agent loop against three learner profiles. Illustrates the control flow and where deterministic aggregation hands off to LLM synthesis — outputs are pre-computed, not live model calls.</div>
+
+          <div class="demo-presets">
+            <button class="preset-btn" data-profile="cramming" style="border-style: solid;">Late-night cramming</button>
+            <button class="preset-btn" data-profile="passive">Passive consumption</button>
+            <button class="preset-btn" data-profile="fragmented">Fragmented attention</button>
+          </div>
+          <div class="demo-input-row">
+            <button class="demo-run">Run agent loop →</button>
+          </div>
+
+          <div class="agent-steps">
+            <div class="agent-step"><div class="agent-step-head"><span>1 · Perceive</span><span>deterministic</span></div><div class="agent-step-body"></div></div>
+            <div class="agent-step"><div class="agent-step-head"><span>2 · Learn</span><span>deterministic</span></div><div class="agent-step-body"></div></div>
+            <div class="agent-step"><div class="agent-step-head"><span>3 · Plan</span><span>LLM call 1</span></div><div class="agent-step-body"></div></div>
+            <div class="agent-step"><div class="agent-step-head"><span>4 · Act</span><span>LLM call 2</span></div><div class="agent-step-body"></div></div>
+            <div class="agent-step"><div class="agent-step-head"><span>5 · Adapt</span><span>state write</span></div><div class="agent-step-body"></div></div>
+          </div>
+          <div class="agent-flags" style="margin-top: 16px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
+      <button class="filter-btn" data-filter="agentic" aria-pressed="false">Agentic AI</button>
+      <button class="filter-btn" data-filter="healthcare" aria-pressed="false">Healthcare</button>
+      <button class="filter-btn" data-filter="hackathon" aria-pressed="false">Hackathon</button>
+      <button class="filter-btn" data-filter="research" aria-pressed="false">Research</button>
+      <span class="filter-count">5 projects</span>
+    </div>
+
+    <!-- MemoryBridge -->
+    <article class="case-study reveal" id="memorybridge" data-tags="agentic healthcare hackathon">
+      <div class="case-head">
+        <div>
+          <div class="pc-meta">Hackathon · Eldercare AI</div>
+          <h2 class="case-title">MemoryBridge</h2>
+          <div class="case-sub">24/7 AI companion for dementia patients — built for families living abroad</div>
+        </div>
+        <div class="pc-links">
+          <a href="https://github.com/kiran172/MemoryBridge" target="_blank" rel="noopener">GitHub →</a>
+        </div>
+      </div>
+      <div class="pc-award">🏆 3rd Place Overall — Wizard Hackathon 2026 · $50.3M investment simulation valuation</div>
+
+      <div class="case-body">
+        <div class="case-col">
+          <h4>The Problem</h4>
+          <p>Elderly parents with dementia often live alone while their children work abroad. Reminders get missed, distress goes unnoticed, and safety checks depend on someone remembering to call.</p>
+          <h4>What I Built</h4>
+          <p>Designed the agent pipeline end-to-end across 6 sponsor APIs in under 6 hours: You.com grounding every response in clinical dementia research, InsForge as the database/memory/LLM gateway, an LLM-as-judge distress scorer firing Tavily-sourced caretaker alerts, and a Tavus AI video avatar delivering voice-first reminders with zero UI interaction required.</p>
+          <div class="callout">Privacy was a first-class constraint, not an afterthought: on-device pixel-diff motion detection flags falls or inactivity — zero video is ever stored or transmitted.</div>
+        </div>
+        <div class="case-col">
+          <h4>Stack</h4>
+          <div class="chip-row">
+            <span class="chip">React</span>
+            <span class="chip">Node.js</span>
+            <span class="chip">InsForge</span>
+            <span class="chip">You.com</span>
+            <span class="chip">Tavus</span>
+            <span class="chip">Tavily</span>
+          </div>
+          <h4>Outcome</h4>
+          <ul>
+            <li>3rd place overall out of the full field</li>
+            <li>$50.3M investment simulation valuation</li>
+            <li>Working dual-domain demo: patient phone + family dashboard</li>
+          </ul>
+        </div>
+      </div>
+
+      <button class="expand-btn" aria-expanded="false" aria-controls="mb-detail">
+        <span class="expand-label">Show technical detail</span><span class="chev">▾</span>
+      </button>
+      <div class="case-detail" id="mb-detail">
+        <div class="case-detail-inner">
+          <h4 style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent); margin-bottom:12px;">Agent Pipeline</h4>
+          <div class="flow">
+            <span class="flow-node">Patient voice input</span><span class="flow-arrow">→</span>
+            <span class="flow-node">You.com research grounding</span><span class="flow-arrow">→</span>
+            <span class="flow-node">InsForge LLM gateway</span><span class="flow-arrow">→</span>
+            <span class="flow-node">LLM-as-judge distress score</span><span class="flow-arrow">→</span>
+            <span class="flow-node">Tavily caretaker alert</span>
+          </div>
+          <div class="two-col" style="gap: 32px;">
+            <div>
+              <h4 style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent); margin-bottom:12px;">Integration Roles</h4>
+              <ul class="list-plain">
+                <li><strong>InsForge</strong> — DB (families, conversations, alerts, medication, meals) plus model gateway routing to Claude Haiku</li>
+                <li><strong>You.com</strong> — real-time dementia care research on every AI response</li>
+                <li><strong>Tavily</strong> — caretaker tips fetched the moment an alert fires</li>
+                <li><strong>Tavus</strong> — AI video avatar using the child's face</li>
+              </ul>
+            </div>
+            <div>
+              <h4 style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent); margin-bottom:12px;">Device-Level Features</h4>
+              <ul class="list-plain">
+                <li><strong>Web Speech API</strong> — voice input and output, no typing required</li>
+                <li><strong>getUserMedia + Canvas</strong> — silent motion detection computed locally, never transmitted</li>
+                <li><strong>Geolocation API</strong> — safe-zone tracking that turns the family dashboard red on breach</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CodeBlue -->
+    <article class="case-study reveal" id="codeblue" data-tags="agentic healthcare hackathon">
+      <div class="case-head">
+        <div>
+          <div class="pc-meta">Healthcare · Clinical Training Simulation</div>
+          <h2 class="case-title">CodeBlue — Lost in Translation</h2>
+          <div class="case-sub">Translation shows what the patient said. This trains residents to find what the patient meant.</div>
+        </div>
+        <div class="pc-links">
+          <a href="https://github.com/kiran172/CodeBlue---Lost-in-translation" target="_blank" rel="noopener">GitHub →</a>
+        </div>
+      </div>
+
+      <div class="case-body">
+        <div class="case-col">
+          <h4>The Problem</h4>
+          <p>A Hindi–English clinical communication simulation — not a diagnosis tool. New residents meet Meena Sharma, a Hindi-speaking patient in urgent care, and must navigate three communication traps: medication uncertainty, a contradicted allergy claim, and false understanding masked by a polite "Okay, doctor."</p>
+          <h4>Design Principle</h4>
+          <div class="callout">The LLM never owns the score. Deterministic functions grade the encounter on all three traps — Fireworks AI narrates and translates, but scoring, objective coverage, and the clinician handoff are pure, auditable logic.</div>
+        </div>
+        <div class="case-col">
+          <h4>Stack</h4>
+          <div class="chip-row">
+            <span class="chip">Next.js</span>
+            <span class="chip">TypeScript</span>
+            <span class="chip">Zod</span>
+            <span class="chip">Fireworks AI</span>
+            <span class="chip">ElevenLabs</span>
+          </div>
+          <h4>Integrations</h4>
+          <ul>
+            <li>Fireworks AI — schema-constrained patient simulation</li>
+            <li>ElevenLabs — Hindi TTS + push-to-talk STT</li>
+            <li>Daytona — persistent per-patient sandboxes</li>
+            <li>Braintrust — nested trace hierarchy per encounter</li>
+            <li>CopilotKit — in-simulation frontend tools</li>
+          </ul>
+        </div>
+      </div>
+
+      <button class="expand-btn" aria-expanded="false" aria-controls="cb-detail">
+        <span class="expand-label">Show technical detail</span><span class="chev">▾</span>
+      </button>
+      <div class="case-detail" id="cb-detail">
+        <div class="case-detail-inner">
+          <h4 style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent); margin-bottom:12px;">Encounter Flow</h4>
+          <div class="flow">
+            <span class="flow-node">Briefing</span><span class="flow-arrow">→</span>
+            <span class="flow-node">Simulation</span><span class="flow-arrow">→</span>
+            <span class="flow-node">Deterministic scoring</span><span class="flow-arrow">→</span>
+            <span class="flow-node">Feedback</span><span class="flow-arrow">→</span>
+            <span class="flow-node">Clinician handoff</span>
+          </div>
+          <div class="two-col" style="gap: 32px;">
+            <div>
+              <h4 style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent); margin-bottom:12px;">The Three Traps</h4>
+              <ul class="list-plain">
+                <li><strong>Medication uncertainty</strong> — guessing a drug name instead of preserving what's unknown counts as a miss</li>
+                <li><strong>Allergy contradiction</strong> — the patient denies allergies, then describes facial swelling from an antibiotic</li>
+                <li><strong>False understanding</strong> — only a teach-back question reveals the plan wasn't understood</li>
+              </ul>
+            </div>
+            <div>
+              <h4 style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent); margin-bottom:12px;">Engineering Decisions</h4>
+              <ul class="list-plain">
+                <li><strong>Patient truth is locked</strong> — a fixed data file defines what the patient knows; the system prompt forbids the model from inventing or contradicting it</li>
+                <li><strong>Graceful degradation everywhere</strong> — every external call falls back to deterministic keyword logic, so the demo survives a missing key or dead wifi</li>
+                <li><strong>Two-way patient companion</strong> — a synchronized second screen shows translation and audio, never scores or internal reasoning</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Capstone -->
+    <article class="case-study reveal" id="capstone" data-tags="agentic research">
+      <div class="case-head">
+        <div>
+          <div class="pc-meta">Graduate Capstone · Spring 2026</div>
+          <h2 class="case-title">Failure Pattern Analysis</h2>
+          <div class="case-sub">Detecting student failure patterns from passive learning-platform behavior</div>
+        </div>
+      </div>
+
+      <div class="case-body">
+        <div class="case-col">
+          <h4>What It Does</h4>
+          <p>An agentic AI system built on Anthropic Claude Sonnet 4.5 that detects 5 distinct student failure patterns from passive behavioral data across 4 learning platforms — Canvas, Coursera, Udemy, and YouTube.</p>
+          <h4>Architecture</h4>
+          <p>A 5-step agent loop built on a two-call LLM pipeline that separates deterministic Python aggregation from LLM synthesis. This minimizes hallucination and cut per-analysis cost to $0.06.</p>
+        </div>
+        <div class="case-col">
+          <h4>Stack</h4>
+          <div class="chip-row">
+            <span class="chip">Claude Sonnet 4.5</span>
+            <span class="chip">Python</span>
+            <span class="chip">Streamlit</span>
+          </div>
+          <h4>Delivery</h4>
+          <ul>
+            <li>Interactive Streamlit dashboard</li>
+            <li>Live-API with cached-fallback architecture</li>
+            <li>Validated on a 400-record synthetic dataset</li>
+          </ul>
+        </div>
+      </div>
+
+      <button class="expand-btn" aria-expanded="false" aria-controls="cap-detail">
+        <span class="expand-label">Show technical detail</span><span class="chev">▾</span>
+      </button>
+      <div class="case-detail" id="cap-detail">
+        <div class="case-detail-inner">
+          <h4 style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent); margin-bottom:12px;">The Agent Loop</h4>
+          <div class="flow">
+            <span class="flow-node">Perceive</span><span class="flow-arrow">→</span>
+            <span class="flow-node">Learn</span><span class="flow-arrow">→</span>
+            <span class="flow-node">Plan</span><span class="flow-arrow">→</span>
+            <span class="flow-node">Act</span><span class="flow-arrow">→</span>
+            <span class="flow-node">Adapt</span>
+          </div>
+          <p style="color: var(--ink-soft); font-size: 14.5px;">Splitting deterministic aggregation from LLM synthesis is the cost lever here: Python handles all counting, windowing, and thresholding, so the model only receives pre-computed summaries and is asked to interpret rather than calculate. Two calls per analysis instead of an open-ended agent loop keeps both latency and spend predictable.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- eyeSpeak -->
+    <article class="case-study reveal" id="eyespeak" data-tags="agentic healthcare hackathon">
+      <div class="case-head">
+        <div>
+          <div class="pc-meta">Team Hackathon Project</div>
+          <h2 class="case-title">eyeSpeak</h2>
+          <div class="case-sub">Eye-gaze communication for stroke &amp; paralysis patients</div>
+        </div>
+        <div class="pc-links">
+          <a href="https://github.com/akankshashuklaWork/eyeSpeak" target="_blank" rel="noopener">GitHub →</a>
+        </div>
+      </div>
+
+      <div class="case-body">
+        <div class="case-col">
+          <h4>The Build</h4>
+          <p>A 5-hour hackathon MVP with a 4-person team: a patient communicates using only eye gaze, and the system understands intent, remembers preferences, and speaks it aloud. Real MediaPipe iris tracking with a 5-point calibration flow drives selection.</p>
+          <p>My contribution focused on the agent orchestration layer — coordinating the Vision → Memory → Communication pipeline that turns a gaze selection into a spoken sentence, with graceful fallbacks if any sponsor service dropped mid-demo.</p>
+        </div>
+        <div class="case-col">
+          <h4>Stack</h4>
+          <div class="chip-row">
+            <span class="chip">MediaPipe</span>
+            <span class="chip">Next.js</span>
+            <span class="chip">Node.js</span>
+            <span class="chip">Nebius</span>
+          </div>
+          <h4>Pipeline</h4>
+          <ul>
+            <li>MediaPipe iris tracking → dwell selection</li>
+            <li>Nebius LLM — sentence generation</li>
+            <li>Cognee — patient preference memory</li>
+            <li>Web Speech API — spoken output</li>
+          </ul>
+        </div>
+      </div>
+
+      <button class="expand-btn" aria-expanded="false" aria-controls="es-detail">
+        <span class="expand-label">Show technical detail</span><span class="chev">▾</span>
+      </button>
+      <div class="case-detail" id="es-detail">
+        <div class="case-detail-inner">
+          <h4 style="font-family: var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent); margin-bottom:12px;">Gaze to Speech</h4>
+          <div class="flow">
+            <span class="flow-node">Camera</span><span class="flow-arrow">→</span>
+            <span class="flow-node">Iris landmark tracking</span><span class="flow-arrow">→</span>
+            <span class="flow-node">Dwell selection</span><span class="flow-arrow">→</span>
+            <span class="flow-node">Vision → Memory → Communication</span><span class="flow-arrow">→</span>
+            <span class="flow-node">Text-to-speech</span>
+          </div>
+          <p style="color: var(--ink-soft); font-size: 14.5px;">Gaze estimation uses MediaPipe FaceLandmarker iris landmarks, smoothed frame-to-frame and mapped to screen coordinates through a per-user affine transform fitted from a 5-point calibration. Large card targets make it workable without clinical-grade hardware, and if the camera or model fails to load entirely, every card stays directly clickable so the demo never dies.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- Timetable -->
+    <article class="case-study reveal" id="timetable" data-tags="research">
+      <div class="case-head">
+        <div>
+          <div class="pc-meta">College Tooling · AI-Assisted</div>
+          <h2 class="case-title" style="font-size: 23px;">Vagdevi Timetable</h2>
+          <div class="case-sub" style="font-size: 15px;">Lightweight scheduling PWA with an AI-assisted generation layer</div>
+        </div>
+        <div class="pc-links">
+          <a href="https://github.com/kiran172/vagdevi-Timetable-v2" target="_blank" rel="noopener">GitHub →</a>
+        </div>
+      </div>
+      <p style="color: var(--ink-soft); font-size: 14.5px; max-width: 640px;">An installable offline-capable scheduling app built for a college, with an AI-assisted layer for automated timetable generation. Smaller in scope than the work above — included as one more example of shipping practical AI tooling outside of hackathons.</p>
+    </article>
+
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-row">
+    <div class="footer-note">© 2026 Kiran Kanth Oguri · Stillwater, OK / Mountain House, CA</div>
+    <div class="footer-links">
+      <a href="mailto:kiran.koguri@gmail.com">Email</a>
+      <a href="https://linkedin.com/in/kiranoguri" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/kiran172" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" aria-label="Back to top">↑</button>
+
+<script src="script.js"></script>
+<script src="interactive.js"></script>
+</body>
+</html>
