@@ -25,6 +25,16 @@
     }
     var colors = themeColors();
 
+    // Precomputed colour strings. The link loop below runs up to ~2,400 times per frame
+    // (70 particles → ~2,415 pair checks); re-parsing hex and rebuilding the whole
+    // rgba() string in there is real per-frame time, so cache the fixed parts here and
+    // only concatenate the varying alpha in the hot path.
+    var linePrefix, dotFill;
+    function cacheColorStrings() {
+      linePrefix = 'rgba(' + hexToRgb(colors.line) + ',';
+      dotFill = 'rgba(' + hexToRgb(colors.dot) + ',0.65)';
+    }
+
     function resize() {
       var r = host.getBoundingClientRect();
       canvas.width = r.width * dpr;
@@ -49,16 +59,18 @@
       }
     }
 
-    function hexToRgba(hex, a) {
+    // Returns just "r,g,b" so callers can build rgba() strings by concatenation.
+    function hexToRgb(hex) {
       hex = hex.replace('#', '');
       if (hex.length === 3) hex = hex.split('').map(function (c) { return c + c; }).join('');
       var n = parseInt(hex, 16);
-      return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+      return ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255);
     }
 
     function draw() {
       var w = canvas.width / dpr, h = canvas.height / dpr;
       ctx.clearRect(0, 0, w, h);
+      ctx.lineWidth = 1; // hoisted out of the link loop — constant every frame
 
       for (var i = 0; i < particles.length; i++) {
         var p = particles[i];
@@ -85,15 +97,14 @@
           var lx = p.x - q.x, ly = p.y - q.y;
           var d = Math.sqrt(lx * lx + ly * ly);
           if (d < 125) {
-            ctx.strokeStyle = hexToRgba(colors.line, (1 - d / 125) * 0.28);
-            ctx.lineWidth = 1;
+            ctx.strokeStyle = linePrefix + ((1 - d / 125) * 0.28).toFixed(3) + ')';
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(q.x, q.y);
             ctx.stroke();
           }
         }
-        ctx.fillStyle = hexToRgba(colors.dot, 0.65);
+        ctx.fillStyle = dotFill;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
@@ -127,9 +138,10 @@
     // re-read colors when theme flips
     var toggle = document.querySelector('.theme-toggle');
     if (toggle) toggle.addEventListener('click', function () {
-      setTimeout(function () { colors = themeColors(); }, 60);
+      setTimeout(function () { colors = themeColors(); cacheColorStrings(); }, 60);
     });
 
+    cacheColorStrings();
     resize();
     raf = requestAnimationFrame(draw);
   }
@@ -169,19 +181,39 @@
     });
   }
 
-  /* ---------------- Demo tabs ---------------- */
+  /* ---------------- Demo tabs (ARIA tabs pattern) ---------------- */
   function initDemoTabs() {
-    var tabs = document.querySelectorAll('.demo-tab');
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.demo-tab'));
     if (!tabs.length) return;
-    tabs.forEach(function (tab) {
-      tab.addEventListener('click', function () {
-        var id = tab.getAttribute('data-demo');
-        tabs.forEach(function (t) { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
-        tab.classList.add('active');
-        tab.setAttribute('aria-selected', 'true');
-        document.querySelectorAll('.demo-body').forEach(function (b) {
-          b.classList.toggle('active', b.id === id);
-        });
+    var panels = document.querySelectorAll('.demo-body');
+
+    function select(tab, moveFocus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.setAttribute('tabindex', on ? '0' : '-1'); // roving tabindex
+      });
+      var id = tab.getAttribute('data-demo');
+      panels.forEach(function (b) { b.classList.toggle('active', b.id === id); });
+      if (moveFocus) tab.focus();
+    }
+
+    tabs.forEach(function (tab, idx) {
+      tab.addEventListener('click', function () { select(tab, false); });
+      tab.addEventListener('keydown', function (e) {
+        var i = null;
+        switch (e.key) {
+          case 'ArrowRight':
+          case 'ArrowDown': i = (idx + 1) % tabs.length; break;
+          case 'ArrowLeft':
+          case 'ArrowUp': i = (idx - 1 + tabs.length) % tabs.length; break;
+          case 'Home': i = 0; break;
+          case 'End': i = tabs.length - 1; break;
+          default: return;
+        }
+        e.preventDefault();
+        select(tabs[i], true);
       });
     });
   }
@@ -208,19 +240,77 @@
       tags: ['sleep', 'night', 'insomnia', 'circadian', 'decline', 'evening'] }
   ];
 
+  // Short stoplist so common words don't count as query terms.
+  var STOPWORDS = {
+    the: 1, and: 1, for: 1, are: 1, but: 1, not: 1, you: 1, all: 1, any: 1, can: 1,
+    had: 1, her: 1, was: 1, one: 1, our: 1, out: 1, has: 1, him: 1, his: 1, how: 1,
+    its: 1, may: 1, new: 1, now: 1, old: 1, see: 1, two: 1, who: 1, did: 1, get: 1,
+    use: 1, what: 1, when: 1, with: 1, that: 1, this: 1, from: 1, they: 1, been: 1,
+    have: 1, does: 1, your: 1, into: 1, than: 1, then: 1, them: 1, some: 1, will: 1,
+    about: 1, would: 1, there: 1, their: 1, which: 1, used: 1
+  };
+
+  // Lowercase, strip non-alphanumerics, split on whitespace, keep terms of length >= 3
+  // that aren't stopwords.
+  function tokens(s) {
+    return (s || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/)
+      .filter(function (t) { return t.length >= 3 && !STOPWORDS[t]; });
+  }
+
+  // Whole-word token list for text + tags + src, so matching is against an array and
+  // never an indexOf() into a concatenated string (which produced false positives like
+  // "the" matching inside "therapy").
+  function docWords(doc) {
+    return tokens(doc.text + ' ' + doc.tags.join(' ') + ' ' + doc.src);
+  }
+
+  // Deterministic lexical scorer. No randomness: the same query always scores the same.
   function score(query, doc) {
-    var q = query.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+    var q = tokens(query);
     if (!q.length) return 0;
-    var hay = (doc.text + ' ' + doc.tags.join(' ') + ' ' + doc.src).toLowerCase();
+    var words = docWords(doc);
+    var tagset = doc.tags;
     var hits = 0;
     q.forEach(function (t) {
-      if (t.length < 3) return;
-      if (doc.tags.indexOf(t) !== -1) hits += 2.2;
-      else if (hay.indexOf(t) !== -1) hits += 1.2;
-      else if (t.length > 4 && hay.indexOf(t.slice(0, Math.max(4, t.length - 2))) !== -1) hits += 0.5;
+      if (tagset.indexOf(t) !== -1) { hits += 1.0; return; }   // tag hit
+      if (words.indexOf(t) !== -1) { hits += 0.6; return; }    // body-word hit
+      // shared-prefix stem match, anchored at a word boundary
+      var stem = t.slice(0, Math.max(4, t.length - 2));
+      for (var i = 0; i < words.length; i++) {
+        if (words[i].indexOf(stem) === 0) { hits += 0.25; return; }
+      }
     });
-    // squash to a plausible cosine-like range
-    return Math.min(0.97, 0.34 + hits * 0.11 + Math.random() * 0.03);
+    var overlap = hits / q.length;
+    // The 0.30 floor sits deliberately below the 0.45 relevance threshold, so a query
+    // with zero term overlap cannot clear it.
+    return Math.min(0.97, 0.30 + overlap * 0.62);
+  }
+
+  // Second-stage rerank — a stand-in for a cross-encoder, NOT a cross-encoder.
+  // Stage one sees text + metadata (tags, src) and can't tell whether the query terms
+  // actually co-occur in the passage body. This stage looks ONLY at doc.text and scores
+  // term coverage plus proximity. The bonus is additive and never negative, so a document
+  // whose match lives in its tags is never demoted below a weaker one that merely mentions
+  // a query word in passing.
+  function rerankScore(query, doc, baseScore) {
+    var q = tokens(query);
+    if (!q.length) return baseScore;
+    var body = tokens(doc.text);
+    if (!body.length) return baseScore;
+    var positions = [];
+    q.forEach(function (t) {
+      var idx = body.indexOf(t);
+      if (idx !== -1) positions.push(idx);
+    });
+    if (!positions.length) return baseScore;
+    var coverage = positions.length / q.length;
+    var min = Math.min.apply(null, positions);
+    var max = Math.max.apply(null, positions);
+    var proximity = positions.length / ((max - min) + 1); // 1.0 == terms adjacent
+    var bonus = coverage * 0.08 + proximity * 0.04;
+    if (bonus > 0.12) bonus = 0.12; // capped
+    if (bonus < 0) bonus = 0;        // never negative
+    return baseScore + bonus;
   }
 
   function initRagDemo() {
@@ -262,25 +352,45 @@
       logBox.className = 'demo-log';
       out.appendChild(logBox);
 
+      // Stage 1: deterministic lexical scoring over the whole corpus.
       var t0 = performance.now();
       var scored = CORPUS.map(function (d) {
         return { doc: d, s: score(q, d) };
       }).sort(function (a, b) { return b.s - a.s; });
 
+      var shortlist = scored.slice(0, 4);
+
+      // Stage 2: rerank the shortlist with the term-coverage/proximity stand-in.
+      var reranked = shortlist.map(function (x) {
+        return { doc: x.doc, s: rerankScore(q, x.doc, x.s) };
+      }).sort(function (a, b) { return b.s - a.s; });
+
+      // Capture scoring latency BEFORE the staged presentation delays below — the old
+      // code timed the ~2s of setTimeout theatre and reported it as pipeline latency.
+      var scoreMs = performance.now() - t0;
+
+      // A rerank reported as effective on every query tells you nothing; report whether
+      // it actually changed the shortlist order.
+      var orderChanged = shortlist.some(function (x, i) {
+        return reranked[i].doc.id !== x.doc.id;
+      });
+
       var steps = [
-        [0, 260, function () { log(logBox, '› tokenizing query (' + q.split(/\s+/).length + ' tokens)'); }],
-        [1, 340, function () { log(logBox, '› embedding → 1536-dim vector'); }],
+        [0, 260, function () { log(logBox, '› tokenizing query (' + tokens(q).length + ' content terms)'); }],
+        [1, 340, function () { log(logBox, '› embedding → 1536-dim vector (simulated: no model call)'); }],
         [2, 420, function () {
           log(logBox, '› scanning 6 indexed chunks (demo corpus)');
-          renderChunks(scored.slice(0, 4), false);
+          renderChunks(shortlist, false);
         }],
         [3, 600, function () {
-          log(logBox, '› cross-encoder rerank applied', true);
-          renderChunks(scored.slice(0, 4), true);
+          log(logBox, orderChanged
+            ? '› cross-encoder rerank applied — shortlist reordered'
+            : '› cross-encoder rerank applied — order unchanged', true);
+          renderChunks(reranked, true);
         }],
         [4, 420, function () {
           log(logBox, '› synthesizing grounded answer', true);
-          renderAnswer(scored, performance.now() - t0);
+          renderAnswer(reranked, scoreMs);
         }]
       ];
 
@@ -298,28 +408,26 @@
       })();
     }
 
+    // Renders exactly what run() computed — no score mutation at render time.
     function renderChunks(list, reranked) {
       var old = out.querySelector('.chunk-list');
       if (old) old.remove();
       var wrap = document.createElement('div');
       wrap.className = 'chunk-list';
-      // reranking nudges order using a secondary signal
-      var arr = list.slice();
-      if (reranked) {
-        arr = arr.map(function (x) {
-          return { doc: x.doc, s: Math.min(0.98, x.s + (x.doc.text.length > 150 ? 0.06 : -0.02)) };
-        }).sort(function (a, b) { return b.s - a.s; });
-      }
-      arr.forEach(function (item, idx) {
+      list.forEach(function (item, idx) {
         var c = document.createElement('div');
         c.className = 'chunk' + (reranked ? ' reranked' : '');
         c.style.animationDelay = (idx * 0.07) + 's';
+        var note = item.s <= 0.3001
+          ? '<div class="chunk-note">no term overlap — retrieved only to fill the shortlist</div>'
+          : '';
         c.innerHTML =
           '<div class="chunk-head">' +
             '<span><span class="rank-badge">#' + (idx + 1) + '</span> ' + item.doc.id + ' · ' + item.doc.src + '</span>' +
             '<span class="score-wrap"><span class="score-bar"><span class="score-fill"></span></span>' +
             '<span>' + item.s.toFixed(3) + '</span></span>' +
           '</div>' +
+          note +
           '<div class="chunk-text">' + item.doc.text + '</div>';
         wrap.appendChild(c);
         setTimeout(function () {
@@ -339,10 +447,10 @@
         ? 'No chunk cleared the relevance floor for this query. In the production pipeline this returns an explicit "insufficient grounding" response rather than a synthesized guess — refusing to answer is a valid outcome.'
         : top.doc.text + ' ' + (second && second.s > 0.5 ? 'Related guidance: ' + second.doc.text : '');
       a.innerHTML =
-        '<h5>Grounded response</h5>' +
+        '<h4>Grounded response</h4>' +
         '<div>' + body + '</div>' +
         '<div class="demo-metrics">' +
-          '<span class="metric"><b>' + Math.round(ms) + 'ms</b>demo latency</span>' +
+          '<span class="metric"><b>' + ms.toFixed(2) + 'ms</b>in-browser scoring</span>' +
           '<span class="metric"><b>' + top.s.toFixed(3) + '</b>top similarity</span>' +
           '<span class="metric"><b>' + (top.s >= 0.45 ? scored.filter(function (x) { return x.s >= 0.45; }).length : 0) + '</b>chunks above floor</span>' +
           '<span class="metric"><b>' + (top.s >= 0.45 ? top.doc.id : '—') + '</b>primary citation</span>' +
